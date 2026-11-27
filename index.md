@@ -34,6 +34,7 @@ I like taking messy data and figuring out what it says. I spent a year and a hal
 This e-portfolio is built with Jekyll and the minimal theme and hosted on GitHub Pages. [Source code](https://github.com/suleimansahawneh2/practice-portfolio)
 
 - [How I Built My E-Portfolio with GitHub Pages](eportfolio-guide/): a step-by-step guide to how I built this site
+- [OM 620 Assignments](om620-assignments/): Python and pandas work on cleaning transaction data and calculating safety stock, with the [source repository](https://github.com/suleimansahawneh2/om620-assignments)
 
 ## Skills
 

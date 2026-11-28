@@ -8,7 +8,7 @@ layout: default
 
 This page summarizes the repository that holds my assignment work for OM 620, Tools and Technologies for Analytics, at California State University San Marcos (Fall 2026, Professor Majid Karimi). The work is in Python and pandas, written in a Jupyter notebook.
 
-The assignments follow one story: a manufacturer's transaction data, cleaned and prepared so we can calculate safety stock for each product. Safety stock is the extra inventory a company holds so it does not run out when demand or supply changes.
+Both assignments use the same data: a manufacturer's transactions, cleaned and prepared so we can calculate safety stock for each product. Safety stock is the extra inventory a company holds so it does not run out when demand or supply changes.
 
 ## Status
 
@@ -34,18 +34,18 @@ OM-620-Assignments/
 
 ## Assignment 1: cleaning the transaction data
 
-The raw file had inconsistent column names, impossible values, and many blanks. We cleaned it with pandas, then pulled out the finished goods that are made to stock, since those are the items safety stock applies to.
+The raw file had inconsistent column names, impossible values, and many blanks. We cleaned it with pandas, then kept the finished goods that are made to stock, since safety stock applies to those items.
 
 ### Findings
 
-- **Column names.** Three names did not match the metadata: `sku_numb3r`, `Manufacturing Site` and `Order-Quantity`. We changed them to the metadata names and kept the nine columns in order.
-- **Lead time.** Ten rows had lead times of 1,400, 2,100 or 2,800 days. Valid values are 14, 21 and 28, so we assumed two extra zeros were typed and corrected them. The same SKUs show the normal value in their other rows.
-- **Prices.** Ten rows had a negative `unit_price`. The same SKUs have the positive price everywhere else, so only the sign was wrong. We made them positive.
-- **Zero and negative quantities.** 41,779 rows (5.7%) have an `order_quantity` of 0 or less. Most are negative and form a large, steady share of the table, so we read them as returns and kept them.
-- **Duplicates.** 44 rows are identical in all nine columns. There is no transaction ID and a SKU often has several orders on one day, so these may be real repeat orders. We kept them.
-- **Missing values.** Five columns had blanks. We dropped the 4,109 rows with no SKU number, because safety stock is calculated per SKU. We filled the other blanks with `"Unknown"`, which left 724,354 rows.
-- **Country.** We built a `country` column from the first letters of the manufacturing site. The USA has 183,247 transactions, Japan 168,383, Poland 154,568 and Canada 77,863. The 140,293 rows with an unknown site stay `Unknown`.
-- **Finished goods made to stock.** This subset has 267,212 transactions (36.9% of the cleaned rows).
+- Column names: three names did not match the metadata (`sku_numb3r`, `Manufacturing Site` and `Order-Quantity`). We changed them to the metadata names and kept the nine columns in order.
+- Lead time: ten rows had lead times of 1,400, 2,100 or 2,800 days. Valid values are 14, 21 and 28, and the same SKUs show the normal value in their other rows, so we treated the two extra zeros as typing errors and corrected them.
+- Prices: ten rows had a negative `unit_price`. The same SKUs have a positive price everywhere else, so only the sign was wrong, and we made these positive.
+- Zero and negative quantities: 41,779 rows (5.7%) have an `order_quantity` of 0 or less. Most are negative and form a large, steady share of the table, so we read them as returns and kept them.
+- Duplicates: 44 rows are identical in all nine columns. The data has no transaction ID and a SKU often has several orders on one day, so these may be real repeat orders. We kept them.
+- Missing values: five columns had blanks. We dropped the 4,109 rows with no SKU number, because safety stock is calculated per SKU, and filled the other blanks with `"Unknown"`. That left 724,354 rows.
+- Country: we built a `country` column from the first letters of the manufacturing site. The USA has 183,247 transactions, Japan 168,383, Poland 154,568 and Canada 77,863. The 140,293 rows with an unknown site stay `Unknown`.
+- Finished goods made to stock: this subset has 267,212 transactions (36.9% of the cleaned rows).
 
 ### Answers for the subset
 
@@ -59,19 +59,19 @@ The raw file had inconsistent column names, impossible values, and many blanks. 
 | Smallest quantity | -106 units, SKU `B10F9D77` |
 | Smallest sale | -$104,853.70, the same return |
 
-Because we kept the returns, the bottom 10 orders and the bottom 10 sales are all negative. We read them as the largest returns and refunds, not the smallest orders.
+Because we kept the returns, the bottom 10 orders and the bottom 10 sales are all negative. They are the largest returns and refunds, not the smallest orders.
 
 ### Assumptions
 
-We had no more context on the ambiguous rows, so we kept data whenever we could not show it was wrong, and we wrote each choice down in the notebook. The professor's feedback later said the negative order quantities are most likely sign errors, so Assignment 2 makes them positive and Part 1 stays as submitted.
+With no more context on the ambiguous rows, we kept data whenever we could not show it was wrong and recorded each choice in the notebook. Part 1 stays as submitted. Assignment 2 applies the professor's later correction on order quantities.
 
 ## Assignment 2: safety stock per SKU
 
-Assignment 2 continues from the cleaned data in Assignment 1, with one change. The professor's feedback on Assignment 1 said the negative order quantities are most likely sign errors, like the negative prices, so we made them positive with `abs()`. That leaves 1,445 zero quantities in the subset, which we kept. The row counts match Assignment 1: 724,354 cleaned rows, 267,212 finished goods made to stock, and 375 SKUs. The assignment answers three questions.
+Assignment 2 starts from the Assignment 1 cleaning with one change. The professor's feedback on Assignment 1 said the negative order quantities are most likely sign errors, like the negative prices, so we made them positive with `abs()`. That leaves 1,445 zero quantities in the subset, which we kept. The row counts match Assignment 1: 724,354 cleaned rows, 267,212 finished goods made to stock, and 375 SKUs. The assignment has three questions.
 
-1. **Summary table.** One row per SKU with the minimum, maximum, average, median, variance and standard deviation of order quantity, plus the average lead time. We built it with `groupby` and `agg`. The SKUs fall into two groups. 225 SKUs have a standard deviation of 5.35 to 14.85 units and order about 9 units at a time. 150 SKUs have a standard deviation of 15.09 to 42.14 units and order about 77 units at a time.
-2. **Safety stock.** For each SKU we calculated `SS = z * standard deviation of demand * square root of lead time` at 75%, 90% and 95% service levels, using `norm.ppf` for z (0.674, 1.282 and 1.645). The average safety stock is 43.64 units at 75%, 82.92 at 90% and 106.42 at 95%.
-3. **Largest, smallest and average at 95%.**
+1. Summary table: one row per SKU with the minimum, maximum, average, median, variance and standard deviation of order quantity, plus the average lead time. We built it with `groupby` and `agg`. The SKUs fall into two groups: 225 have a standard deviation of 5.35 to 14.85 units and order about 9 units at a time, and 150 have a standard deviation of 15.09 to 42.14 units and order about 77 units at a time.
+2. Safety stock: for each SKU we calculated `SS = z * standard deviation of demand * square root of lead time` at 75%, 90% and 95% service levels, using `norm.ppf` for z (0.674, 1.282 and 1.645). The average safety stock is 43.64 units at 75%, 82.92 at 90% and 106.42 at 95%.
+3. Largest, smallest and average at 95%:
 
 | Question | Answer |
 |:--|:--|
@@ -79,15 +79,15 @@ Assignment 2 continues from the cleaned data in Assignment 1, with one change. T
 | Smallest safety stock | SKU `FE8A9BBE`, 32.94 units |
 | Average across all SKUs | 106.42 units |
 
-The largest SKU has the highest standard deviation of all 375 (42.14 units) and an average lead time of 25.95 days. The smallest has the lowest standard deviation (5.35 units) and the shortest lead time, 14 days. 222 SKUs are below the average because most SKUs sit in the small order group.
+The largest SKU has the highest standard deviation of all 375 (42.14 units) and an average lead time of 25.95 days. The smallest has the lowest standard deviation (5.35 units) and the shortest lead time, 14 days. Most SKUs sit in the small order group, so 222 of them fall below the average.
 
-We also checked how much the zero quantities matter. Without them the largest is still `084B19C4` (350.63 units), the smallest is still `FE8A9BBE` (31.72) and the average is 105.58, so keeping the zeros does not change the answers.
+We also checked whether the zero quantities matter. Without them the largest is still `084B19C4` (350.63 units), the smallest is still `FE8A9BBE` (31.72) and the average is 105.58, so the answers do not change.
 
-### Side quest: no normal distribution
+### Side quest: safety stock without the normal assumption
 
 The formula assumes demand is normally distributed, but many SKUs are not. We repeated the calculation with empirical quantiles from `mquantiles`. The average 95% safety stock drops from 106.42 to 103.06 units. The empirical method gives a higher number than the formula for 276 SKUs and a lower one for 99.
 
-The gap is largest for SKUs whose order size depends on lead time. SKU `084B19C4` averages 9.72 units on 14 day orders, 23.12 on 21 day orders and 90.78 on 28 day orders. Mixing those inflates its standard deviation, so the empirical method gives 279.63 units instead of 353.14. 87 SKUs were shipped with more than one lead time. Under the empirical method the smallest safety stock moves to SKU `A6AB6A6D` at 33.53 units.
+The gap is largest for SKUs whose order size depends on lead time. SKU `084B19C4` averages 9.72 units on 14 day orders, 23.12 on 21 day orders and 90.78 on 28 day orders. Mixing those inflates its standard deviation, so the empirical method gives 279.63 units instead of 353.14. In total, 87 SKUs were shipped with more than one lead time. Under the empirical method the smallest safety stock moves to SKU `A6AB6A6D` at 33.53 units.
 
 ## How to run the notebook
 
